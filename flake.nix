@@ -4,6 +4,22 @@
         { self } :
             { input ? x : x , output ? x : x } :
                 let
+                    check =
+                        system : runNixosTest : { pass } :
+                            runNixosTest
+                                {
+                                    name = "personal-machine" ;
+                                    nodes.client = { ... } : { } ;
+                                    testScript =
+                                        if pass then
+                                            ''
+                                                client.wait_for_unit("multi-user.target")
+                                            ''
+                                        else
+                                            ''
+                                                assert False, "Intentional test failure"
+                                            '' ;
+                                } ;
                     implementation =
                         { ... } @module :
                             let
@@ -73,7 +89,7 @@
                     in
                         {
                             check = check ;
-                            checks = checks ;
+                            checks = system : runNixosTest : { } ;
                             implementation = implementation ;
                         } ;
 }
