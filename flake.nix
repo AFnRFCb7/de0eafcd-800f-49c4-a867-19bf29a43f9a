@@ -2,9 +2,9 @@
     inputs = { } ;
     outputs =
         { self } :
-            { input ? x : x , output ? x : x } :
-                {
-                    lib =
+            {
+                lib =
+                    { input ? x : x , output ? x : x } :
                         let
                             check =
                                 system : runNixosTest : { pass } :
@@ -94,5 +94,5 @@
                                     checks = system : runNixosTest : { } ;
                                     implementation = implementation ;
                                 } ;
-                } ;
+            } ;
 }
