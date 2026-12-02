@@ -50,7 +50,7 @@
                                                                                                     # init = lib.mkOption { default = null ; type = lib.types.nullOr lib.types.path ; } ;
                                                                                                 } ;
                                                                                         } ;
-                                                                                node = lib.types.attrsOf node ;
+                                                                                node = lib.types.attrsOf leaf ;
                                                                                 in node ;
                                                                     } ;
                                                             utilities =
