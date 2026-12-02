@@ -23,7 +23,7 @@
                                                     '' ;
                                         } ;
                             implementation =
-                                { ... } @module :
+                                { pkgs , ... } @module :
                                     let
                                         identified = input module ;
                                         in
