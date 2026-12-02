@@ -43,7 +43,7 @@
                                                                                         {
                                                                                             options =
                                                                                                 {
-                                                                                                    configs = lib.mkOption { default = { } ; type = lib.types.attrsOf lib.types.str ; } ;
+                                                                                                    configs = lib.mkOption { default = { } ; type = lib.types.attrsOf ( lib.types.oneOf [ lib.types.path lib.types.str ] ); } ;
                                                                                                     hooks = lib.mkOption { default = { } ; type = lib.types.attrsOf lib.types.path ; } ;
                                                                                                     remotes = lib.mkOption { default = { } ; type= lib.types.attrsOf lib.types.str ; } ;
                                                                                                     # submodules = lib.mkOption { default = { } ; type = lib.types.attrsOf leaf ; } ;
