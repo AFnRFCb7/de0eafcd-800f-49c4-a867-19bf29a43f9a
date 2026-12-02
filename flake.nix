@@ -77,7 +77,7 @@
                                                                                                                     git config "${ name }" "${ if builtins.typeOf value == "path" then ''!${ builtins.toString value }
                                                                                                                 '' else builtins.toString value }"'' ) value.configs ) ) }
                                                                                                                 ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs ( name : value : ''ln --symbolic --force "${ value }" ".git/hooks/${ name }"'' ) value.hooks ) ) }
-                                                                                                                ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs ( name : value : ''if git remote get-url "${ name } ; then git remote set-url "${ name }" "${ value }" ; else git remote add "${ name }" "${ value }" ; fi'' ) value.remotes ) ) }
+                                                                                                                ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs ( name : value : ''if git remote get-url "${ name }" ; then git remote set-url "${ name }" "${ value }" ; else git remote add "${ name }" "${ value }" ; fi'' ) value.remotes ) ) }
                                                                                                             '' ;
                                                                                                     in
                                                                                                         ''
