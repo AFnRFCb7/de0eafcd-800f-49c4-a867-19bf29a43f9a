@@ -31,7 +31,68 @@
                                                 {
                                                     options.studio =
                                                         {
-                                                            directory = lib.mkOption { type = lib.types.str ; } ;
+                                                            packages =
+                                                                {
+                                                                    idea =
+                                                                        pkgs.writeShellApplication
+                                                                            {
+                                                                                name = "idea" ;
+                                                                                 runtimeInputs = [ config.studio.packages.studio pkgs.jetbrains.idea-community ] ;
+                                                                                text =
+                                                                                    ''
+                                                                                        STUDIO_DIRECTORY="$( studio )"
+                                                                                        idea-community "$STUDIO_DIRECTORY"
+                                                                                    '' ;
+                                                                            } ;
+                                                                    studio =
+                                                                        pkgs.writeShellApplication
+                                                                            {
+                                                                                name = "studio" ;
+                                                                                runtimeInputs = [ pkgs.coreutils pkgs.git ] ;
+                                                                                text =
+                                                                                    let
+                                                                                        mapper =
+                                                                                            name : value :
+                                                                                                let
+                                                                                                    mappers =
+                                                                                                        {
+                                                                                                            config =
+                                                                                                                name : value :
+                                                                                                                    ''
+                                                                                                                        # shellcheck disable=SC2140
+                                                                                                                        git config "${ name }" "${ builtins.toString value }"
+                                                                                                                    '' ;
+                                                                                                            hooks =
+                                                                                                                name : value :
+                                                                                                                    ''
+                                                                                                                        # shellcheck disable=SC2140
+                                                                                                                        ln --symbolic --force "${ value }" ".git/hooks/${ name }"
+                                                                                                                    '' ;
+                                                                                                            remotes =
+                                                                                                                name : value :
+                                                                                                                    ''
+                                                                                                                        # shellcheck disable=SC2140
+                                                                                                                        git remote add "${ name }" "${ value }"
+                                                                                                                    '' ;
+                                                                                                        } ;
+                                                                                                    in
+                                                                                                        ''
+                                                                                                            mkdir --parents "$STUDIO_DIRECTORY/${ name }"
+                                                                                                            cd "$STUDIO_DIRECTORY/${ name }"
+                                                                                                            git init
+                                                                                                            ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.config value.configs ) ) }
+                                                                                                            ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.hooks value.hooks ) ) }
+                                                                                                            ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.remotes value.remotes ) ) }
+                                                                                                        '' ;
+                                                                                        in
+                                                                                            ''
+                                                                                                STUDIO_DIRECTORY="$( mktemp --directory )"
+                                                                                                export STUDIO_DIRECTORY
+                                                                                                ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.studio.repository ) ) }
+                                                                                                echo "$STUDIO_DIRECTORY"
+                                                                                            '' ;
+                                                                            } ;
+                                                                } ;
                                                             repository =
                                                                 lib.mkOption
                                                                     {
@@ -46,50 +107,11 @@
                                                                                                     configs = lib.mkOption { default = { } ; type = lib.types.attrsOf ( lib.types.oneOf [ lib.types.path lib.types.str ] ); } ;
                                                                                                     hooks = lib.mkOption { default = { } ; type = lib.types.attrsOf lib.types.path ; } ;
                                                                                                     remotes = lib.mkOption { default = { } ; type= lib.types.attrsOf lib.types.str ; } ;
-                                                                                                    # submodules = lib.mkOption { default = { } ; type = lib.types.attrsOf leaf ; } ;
-                                                                                                    # init = lib.mkOption { default = null ; type = lib.types.nullOr lib.types.path ; } ;
                                                                                                 } ;
                                                                                         } ;
                                                                                 node = lib.types.attrsOf leaf ;
                                                                                 in node ;
                                                                     } ;
-                                                            utilities =
-                                                                {
-                                                                    idea =
-                                                                        lib.mkOption
-                                                                            {
-                                                                                default =
-                                                                                    pkgs.writeShellApplication
-                                                                                        {
-                                                                                            name = "studio" ;
-                                                                                            runtimeInputs = [ pkgs.coreutils pkgs.git pkgs.jetbrains.idea-community ] ;
-                                                                                            text =
-                                                                                                let
-                                                                                                    mapper =
-                                                                                                        name : value :
-                                                                                                            ''
-                                                                                                                mkdir --parents "${ config.studio.directory }/${ name }"
-                                                                                                                cd "${ config.studio.directory }/${ name }"
-                                                                                                                git init
-                                                                                                                ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs ( name : value :
-                                                                                                                ''
-                                                                                                                    # shellcheck disable=SC2140
-                                                                                                                    git config "${ name }" "${ if builtins.typeOf value == "path" then ''!${ builtins.toString value }
-                                                                                                                '' else builtins.toString value }"'' ) value.configs ) ) }
-                                                                                                                ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs ( name : value : ''ln --symbolic --force "${ value }" ".git/hooks/${ name }"'' ) value.hooks ) ) }
-                                                                                                                ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs ( name : value : ''if git remote get-url "${ name }" ; then git remote set-url "${ name }" "${ value }" ; else git remote add "${ name }" "${ value }" ; fi'' ) value.remotes ) ) }
-                                                                                                            '' ;
-                                                                                                    in
-                                                                                                        ''
-                                                                                                            mkdir --parents "${ config.studio.directory }"
-                                                                                                            ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.studio.repository ) ) }
-                                                                                                            idea-community "${ config.studio.directory }"
-                                                                                                        '' ;
-
-                                                                                        } ;
-                                                                                type = lib.types.package ;
-                                                                            } ;
-                                                                } ;
                                                         } ;
                                                 } ;
                             in
