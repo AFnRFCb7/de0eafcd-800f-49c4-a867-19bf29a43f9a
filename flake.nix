@@ -54,7 +54,7 @@
                                                                                 name = "idea" ;
                                                                                 output = false ;
                                                                                 passthru = { ... } : { } ;
-                                                                                post =
+                                                                                posts =
                                                                                     [
                                                                                         (
                                                                                             let
@@ -87,7 +87,7 @@
                                                                                                         name = "studio" ;
                                                                                                         output = false ;
                                                                                                         passthru = { ... } : { } ;
-                                                                                                        post = false ;
+                                                                                                        posts = false ;
                                                                                                         runtime-environment = { ... } : { } ;
                                                                                                         runtime-inputs = { pkgs , ... } : [ pkgs.coreutils pkgs.git ] ;
                                                                                                         text =
