@@ -106,6 +106,7 @@
                                                                                                 {
                                                                                                     configs = lib.mkOption { default = { } ; type = lib.types.attrsOf ( lib.types.oneOf [ lib.types.path lib.types.str ] ); } ;
                                                                                                     hooks = lib.mkOption { default = { } ; type = lib.types.attrsOf lib.types.path ; } ;
+                                                                                                    init = lib.mkOption { default = null ; type = lib.types.nullOr lib.types.path ; } ;
                                                                                                     remotes = lib.mkOption { default = { } ; type= lib.types.attrsOf lib.types.str ; } ;
                                                                                                 } ;
                                                                                         } ;
