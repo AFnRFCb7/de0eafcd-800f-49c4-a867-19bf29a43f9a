@@ -134,7 +134,7 @@
                                                                                                     text =
                                                                                                         ''
                                                                                                             studio
-                                                                                                            idea-community /mounts/work
+                                                                                                            emacs /mounts/work
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
