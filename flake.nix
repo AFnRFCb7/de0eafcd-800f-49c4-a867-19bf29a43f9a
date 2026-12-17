@@ -293,8 +293,10 @@
                                                                                                             # shellcheck disable=SC2129
                                                                                                             echo 3129394252134496 >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                             shell >> /channels/result/standard-output 2>> /channels/result/standard-error
+                                                                                                            # shellcheck disable=SC2129
                                                                                                             echo 7918417234119828 >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                             echo AFTER SHELL >> /channels/result/standard-error
+                                                                                                            # shellcheck disable=SC2129
                                                                                                             echo 1584645436343132 >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                         '' ;
                                                                                                 } ;
