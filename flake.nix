@@ -281,7 +281,7 @@
                                                                                                             ] ;
                                                                                                     text =
                                                                                                         ''
-                                                                                                            studio
+                                                                                                            # studio
                                                                                                             emacs /mounts/work
                                                                                                         '' ;
                                                                                                 } ;
