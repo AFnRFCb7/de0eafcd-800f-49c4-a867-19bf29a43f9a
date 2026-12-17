@@ -284,11 +284,17 @@
                                                                                                             ] ;
                                                                                                     text =
                                                                                                         ''
-                                                                                                            studio
+                                                                                                            echo 7918417234119828 >> /channels/result/standard-output 2>> /channels/result/standard-error
+                                                                                                            studio >> /channels/result/standard-output 2>> /channels/result/standard-error
+                                                                                                            echo 1696863256633954 >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                             cd /mounts/work
+                                                                                                            echo 7918417234119828 >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                             echo BEFORE SHELL >> /channels/result/standard-error
+                                                                                                            echo 3129394252134496 >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                             shell >> /channels/result/standard-output 2>> /channels/result/standard-error
+                                                                                                            echo 7918417234119828 >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                             echo AFTER SHELL >> /channels/result/standard-error
+                                                                                                            echo 1584645436343132 >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
