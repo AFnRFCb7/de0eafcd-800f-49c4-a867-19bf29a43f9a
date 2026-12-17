@@ -271,8 +271,10 @@
                                                                                                                     pkgs.writeShellApplication
                                                                                                                         {
                                                                                                                             name = "shell" ;
+                                                                                                                            runtimeInputs = [ ] ;
                                                                                                                             text =
                                                                                                                                 ''
+                                                                                                                                    echo INSIDE SHELL WRAPPER
                                                                                                                                     exec ${ pkgs.bashInteractive }/bin/bash --noprofile --norc -i
                                                                                                                                 '' ;
                                                                                                                         }
