@@ -264,12 +264,12 @@
                                                                                                     passthru = { ... } : { } ;
                                                                                                     posts = [ ] ;
                                                                                                     runtime-environment = { ... } : { } ;
-                                                                                                    runtime-inputs = { pkgs , ... } : [ pkgs.bashInteractive studio ] ;
+                                                                                                    runtime-inputs = { pkgs , ... } : [ pkgs.bashInteractive pkgs.git studio ] ;
                                                                                                     text =
                                                                                                         ''
                                                                                                             studio
                                                                                                             cd /mounts/work
-                                                                                                            exec bash --noprofile --norc -i
+                                                                                                            exec ${ pkgs.bashInteractive }/bin/bash --noprofile --norc -i
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
