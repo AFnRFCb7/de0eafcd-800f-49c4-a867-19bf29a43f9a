@@ -83,7 +83,7 @@
                                                                                                                     name = "studio" ;
                                                                                                                     output = false ;
                                                                                                                     passthru = { ... } : { } ;
-                                                                                                                    posts = false ;
+                                                                                                                    posts = [ ] ;
                                                                                                                     runtime-environment = { ... } : { } ;
                                                                                                                     runtime-inputs = { pkgs , ... } : [ pkgs.coreutils pkgs.git ] ;
                                                                                                                     text =
