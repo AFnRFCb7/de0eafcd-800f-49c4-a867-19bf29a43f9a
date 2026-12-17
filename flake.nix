@@ -259,7 +259,7 @@
                                                                                                             "work/studio" = { source = null ; type = "temporary-directory" ; } ;
                                                                                                             "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
                                                                                                         } ;
-                                                                                                    name = "shell-7213432614227117" ;
+                                                                                                    name = "shell-9858182819823261" ;
                                                                                                     output = false ;
                                                                                                     passthru = { ... } : { } ;
                                                                                                     posts =
@@ -273,44 +273,12 @@
 #                                                                                                            }
                                                                                                         ] ;
                                                                                                     runtime-environment = { ... } : { } ;
-                                                                                                    runtime-inputs =
-                                                                                                        { config , pkgs , ... } :
-                                                                                                            [
-                                                                                                                (
-                                                                                                                    pkgs.writeShellApplication
-                                                                                                                        {
-                                                                                                                            name = "shell" ;
-                                                                                                                            runtimeInputs = [ ] ;
-                                                                                                                            text =
-                                                                                                                                ''
-                                                                                                                                    cd "$1"
-                                                                                                                                    if [[ -t 0 ]]; then
-                                                                                                                                        echo "stdin is a terminal"
-                                                                                                                                    else
-                                                                                                                                        echo "stdin is NOT a terminal"
-                                                                                                                                    fi
-
-                                                                                                                                    if [[ -t 1 ]]; then
-                                                                                                                                        echo "stdout is a terminal"
-                                                                                                                                    else
-                                                                                                                                        echo "stdout is NOT a terminal"
-                                                                                                                                    fi
-
-                                                                                                                                    if [[ -t 2 ]]; then
-                                                                                                                                        echo "stderr is a terminal"
-                                                                                                                                    else
-                                                                                                                                        echo "stderr is NOT a terminal"
-                                                                                                                                    fi
-                                                                                                                                    exec ${ pkgs.bashInteractive }/bin/bash --noprofile --norc -i
-                                                                                                                                '' ;
-                                                                                                                        }
-                                                                                                                )
-                                                                                                                studio
-                                                                                                            ] ;
+                                                                                                    runtime-inputs = { config , pkgs , ... } : [ studio pkgs.git pkgs.xterm ] ;
                                                                                                     text =
                                                                                                         ''
                                                                                                             # studio
-                                                                                                            shell /mounts/work
+                                                                                                            cd /mounts/work
+                                                                                                            xterm
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
