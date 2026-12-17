@@ -60,7 +60,7 @@
                                                                                             posts =
                                                                                                 [
                                                                                                     {
-                                                                                                        runtimeInputs = { pkgs , ... } : [ pkgs.nix ] ;
+                                                                                                        runtime-inputs = { pkgs , ... } : [ pkgs.nix ] ;
                                                                                                         text =
                                                                                                             ''
                                                                                                                 timeout ${ builtins.toString ( 24 * 60 * 60 ) }s nix-collect-garbage --max-jobs 1 --cores 1 --timeout ${ builtins.toString ( 60 * 60 ) }s
