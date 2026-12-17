@@ -287,7 +287,7 @@
                                                                                                             studio
                                                                                                             cd /mounts/work
                                                                                                             echo BEFORE SHELL >> /channels/result/standard-error
-                                                                                                            shell >> /channels/result/standard-output
+                                                                                                            shell >> /channels/result/standard-output 2>> /channels/result/standard-error
                                                                                                             echo AFTER SHELL >> /channels/result/standard-error
                                                                                                         '' ;
                                                                                                 } ;
