@@ -14,8 +14,23 @@
                                             nodes.client =
                                                 { config , pkgs , ... } :
                                                     {
-                                                        config.environment.systemPackages = [ config.studio.packages.idea pkgs.which ] ;
-                                                        config.studio.repository = repository ;
+                                                        config =
+                                                            {
+                                                                environment.systemPackages = [ config.studio.packages.check ] ;
+                                                                studio.repository = repository ;
+                                                                systemd.services.sequential-setup =
+                                                                    {
+                                                                        before = [ "multi-user.target" ] ;
+                                                                        serviceConfig =
+                                                                            {
+                                                                                Type = "oneshot" ;
+                                                                                ExecStart = "${ config.sequential.packages.setup }/bin/sequential" ;
+                                                                                RemainAfterExit = true ;
+                                                                            } ;
+                                                                        wantedBy = [ "multi-user.target" ] ;
+                                                                    } ;
+                                                                users.users.user = { extraGroups = [ "sequential" ] ; isNormalUser = true ; } ;
+                                                            } ;
                                                         imports =
                                                             [
                                                                 implementation
@@ -23,8 +38,8 @@
                                                     } ;
                                             testScript =
                                                 ''
-                                                    client.wait_for_unit("multi-user.target")
-                                                    client.succeed("which idea")
+                                                    client.wait_for_unit("sequential-setup.service")
+                                                    client.succeed("su - user -c 'check'")
                                                 '' ;
                                         } ;
                             implementation =
@@ -96,6 +111,53 @@
                                                                             } ;
                                                                     in
                                                                         {
+                                                                            check =
+                                                                                lib.mkOption
+                                                                                    {
+                                                                                        default =
+                                                                                            config.write-lazy-shell-application
+                                                                                                {
+                                                                                                    channels = [ ] ;
+                                                                                                    exports = [ ] ;
+                                                                                                    input = false ;
+                                                                                                    meta = { ... } : { } ;
+                                                                                                    mounts =
+                                                                                                        {
+                                                                                                            "work/studio" = { source = null ; type = "temporary-directory" ; } ;
+                                                                                                            "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
+                                                                                                        } ;
+                                                                                                    name = "check" ;
+                                                                                                    output = false ;
+                                                                                                    passthru = { ... } : { } ;
+                                                                                                    posts =
+                                                                                                        [
+                                                                                                            {
+                                                                                                                runtime-inputs = { pkgs , ... } : [ pkgs.nix ] ;
+                                                                                                                text =
+                                                                                                                    ''
+                                                                                                                        timeout ${ builtins.toString ( 24 * 60 * 60 ) }s nix-collect-garbage --max-jobs 1 --cores 1 --timeout ${ builtins.toString ( 60 * 60 ) }s
+                                                                                                                    '' ;
+                                                                                                            }
+                                                                                                        ] ;
+                                                                                                    runtime-environment = { ... } : { } ;
+                                                                                                    runtime-inputs = { config , pkgs , ... } : [ studio ] ;
+                                                                                                    text =
+                                                                                                        ''
+                                                                                                            studio
+                                                                                                            if [[ ! -d /mounts/work/studio ]]
+                                                                                                            then
+                                                                                                                echo no /mounts/work/studio
+                                                                                                                exit 9
+                                                                                                            fi
+                                                                                                            if [[ ! -d /mounts/work/temporary ]]
+                                                                                                            then
+                                                                                                                echo no /mounts/work/temporary
+                                                                                                                exit 9
+                                                                                                            fi
+                                                                                                        '' ;
+                                                                                                } ;
+                                                                                        type = lib.types.package ;
+                                                                                    } ;
                                                                             emacs =
                                                                                 lib.mkOption
                                                                                     {
