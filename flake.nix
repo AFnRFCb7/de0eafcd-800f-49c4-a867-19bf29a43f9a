@@ -128,7 +128,7 @@
                                                                                                     runtime-inputs =
                                                                                                         { config , pkgs , ... } :
                                                                                                             [
-                                                                                                                pkgs.jetbrains.idea-community
+                                                                                                                pkgs.emacs
                                                                                                                 studio
                                                                                                             ] ;
                                                                                                     text =
