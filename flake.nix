@@ -259,7 +259,7 @@
                                                                                                             "work/studio" = { source = null ; type = "temporary-directory" ; } ;
                                                                                                             "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
                                                                                                         } ;
-                                                                                                    name = "shell" ;
+                                                                                                    name = "shell-6591582736687312" ;
                                                                                                     output = false ;
                                                                                                     passthru = { ... } : { } ;
                                                                                                     posts =
