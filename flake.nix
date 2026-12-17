@@ -59,20 +59,13 @@
                                                                                             passthru = { ... } : { } ;
                                                                                             posts =
                                                                                                 [
-                                                                                                    (
-                                                                                                        let
-                                                                                                            application =
-                                                                                                                pkgs.writeShellApplication
-                                                                                                                    {
-                                                                                                                        name = "cleanup" ;
-                                                                                                                        runtimeInputs = [ pkgs.nix ] ;
-                                                                                                                        text =
-                                                                                                                            ''
-                                                                                                                                timeout ${ builtins.toString ( 24 * 60 * 60 ) }s nix-collect-garbage --max-jobs 1 --cores 1 --timeout ${ builtins.toString ( 60 * 60 ) }s
-                                                                                                                            '' ;
-                                                                                                                    } ;
-                                                                                                            in "${ application }/bin/cleanup"
-                                                                                                    )
+                                                                                                    {
+                                                                                                        runtimeInputs = { pkgs , ... } : [ pkgs.nix ] ;
+                                                                                                        text =
+                                                                                                            ''
+                                                                                                                timeout ${ builtins.toString ( 24 * 60 * 60 ) }s nix-collect-garbage --max-jobs 1 --cores 1 --timeout ${ builtins.toString ( 60 * 60 ) }s
+                                                                                                            '' ;
+                                                                                                    }
                                                                                                 ] ;
                                                                                             runtime-environment = { ... } : { } ;
                                                                                             runtime-inputs =
