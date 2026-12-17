@@ -111,35 +111,6 @@
                                                                             } ;
                                                                     in
                                                                         {
-                                                                            bash =
-                                                                                lib.mkOption
-                                                                                    {
-                                                                                        default =
-                                                                                            config.write-lazy-shell-application
-                                                                                                {
-                                                                                                    channels = [ ] ;
-                                                                                                    exports = [ ] ;
-                                                                                                    input = false ;
-                                                                                                    meta = { ... } : { } ;
-                                                                                                    mounts =
-                                                                                                        {
-                                                                                                            "work/studio" = { source = null ; type = "temporary-directory" ; } ;
-                                                                                                            "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
-                                                                                                        } ;
-                                                                                                    name = "bash" ;
-                                                                                                    output = false ;
-                                                                                                    passthru = { ... } : { } ;
-                                                                                                    posts = [ ] ;
-                                                                                                    runtime-environment = { ... } : { } ;
-                                                                                                    runtime-inputs = { pkgs , ... } : [ pkgs.bashInteractive studio ] ;
-                                                                                                    text =
-                                                                                                        ''
-                                                                                                            studio
-                                                                                                            exec bash --noprofile --norc -i
-                                                                                                        '' ;
-                                                                                                } ;
-                                                                                        type = lib.types.package ;
-                                                                                    } ;
                                                                             check =
                                                                                 lib.mkOption
                                                                                     {
@@ -269,6 +240,36 @@
                                                                                                         ''
                                                                                                             studio
                                                                                                             idea-community /mounts/work
+                                                                                                        '' ;
+                                                                                                } ;
+                                                                                        type = lib.types.package ;
+                                                                                    } ;
+                                                                            shell =
+                                                                                lib.mkOption
+                                                                                    {
+                                                                                        default =
+                                                                                            config.write-lazy-shell-application
+                                                                                                {
+                                                                                                    channels = [ ] ;
+                                                                                                    exports = [ ] ;
+                                                                                                    input = false ;
+                                                                                                    meta = { ... } : { } ;
+                                                                                                    mounts =
+                                                                                                        {
+                                                                                                            "work/studio" = { source = null ; type = "temporary-directory" ; } ;
+                                                                                                            "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
+                                                                                                        } ;
+                                                                                                    name = "shell" ;
+                                                                                                    output = false ;
+                                                                                                    passthru = { ... } : { } ;
+                                                                                                    posts = [ ] ;
+                                                                                                    runtime-environment = { ... } : { } ;
+                                                                                                    runtime-inputs = { pkgs , ... } : [ pkgs.bashInteractive studio ] ;
+                                                                                                    text =
+                                                                                                        ''
+                                                                                                            studio
+                                                                                                            cd /mounts/work
+                                                                                                            exec bash --noprofile --norc -i
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
