@@ -57,7 +57,7 @@
                                                                     studio =
                                                                         config.write-lazy-shell-application
                                                                             {
-                                                                                channels = [ { name = "null" ; } ] ;
+                                                                                channels = [ { name = "null" ; standard-error = false ; standard-output = true ; } ] ;
                                                                                 exports = [ ] ;
                                                                                 input = false ;
                                                                                 meta = { ... } : { } ;
@@ -259,19 +259,10 @@
                                                                                                             "work/studio" = { source = null ; type = "temporary-directory" ; } ;
                                                                                                             "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
                                                                                                         } ;
-                                                                                                    name = "shell-9858182819823261" ;
+                                                                                                    name = "shell-8918224363174215" ;
                                                                                                     output = false ;
                                                                                                     passthru = { ... } : { } ;
-                                                                                                    posts =
-                                                                                                        [
-#                                                                                                            {
-#                                                                                                                runtime-inputs = { pkgs , ... } : [ pkgs.nix ] ;
-#                                                                                                                text =
-#                                                                                                                    ''
-#                                                                                                                        timeout ${ builtins.toString ( 24 * 60 * 60 ) }s nix-collect-garbage --max-jobs 1 --cores 1 --timeout ${ builtins.toString ( 60 * 60 ) }s
-#                                                                                                                    '' ;
-#                                                                                                            }
-                                                                                                        ] ;
+                                                                                                    posts = [ ] ;
                                                                                                     runtime-environment = { ... } : { } ;
                                                                                                     runtime-inputs = { config , pkgs , ... } : [ studio pkgs.git pkgs.xterm ] ;
                                                                                                     text =
