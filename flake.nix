@@ -264,12 +264,29 @@
                                                                                                     passthru = { ... } : { } ;
                                                                                                     posts = [ ] ;
                                                                                                     runtime-environment = { ... } : { } ;
-                                                                                                    runtime-inputs = { pkgs , ... } : [ pkgs.bashInteractive pkgs.git studio ] ;
+                                                                                                    runtime-inputs =
+                                                                                                        { pkgs , ... } :
+                                                                                                            [
+                                                                                                                (
+                                                                                                                    pkgs.writeShellApplication
+                                                                                                                        {
+                                                                                                                            name = "shell" ;
+                                                                                                                            text =
+                                                                                                                                ''
+                                                                                                                                    exec ${ pkgs.bashInteractive }/bin/bash --noprofile --norc -i
+                                                                                                                                '' ;
+                                                                                                                        }
+                                                                                                                )
+                                                                                                                pkgs.git
+                                                                                                                studio
+                                                                                                            ] ;
                                                                                                     text =
                                                                                                         ''
                                                                                                             studio
                                                                                                             cd /mounts/work
-                                                                                                            exec ${ pkgs.bashInteractive }/bin/bash --noprofile --norc -i
+                                                                                                            echo BEFORE SHELL
+                                                                                                            shell
+                                                                                                            echo AFTER SHELL
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
