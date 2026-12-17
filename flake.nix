@@ -250,7 +250,7 @@
                                                                                         default =
                                                                                             config.write-lazy-shell-application
                                                                                                 {
-                                                                                                    channels = [ ] ;
+                                                                                                    channels = [ { name = "result" ; standard-output = true ; standard-error = false ; } ] ;
                                                                                                     exports = [ ] ;
                                                                                                     input = false ;
                                                                                                     meta = { ... } : { } ;
@@ -286,9 +286,9 @@
                                                                                                         ''
                                                                                                             studio
                                                                                                             cd /mounts/work
-                                                                                                            echo BEFORE SHELL
-                                                                                                            shell
-                                                                                                            echo AFTER SHELL
+                                                                                                            echo BEFORE SHELL >> /channels/result/standard-error
+                                                                                                            shell >> /channels/result/standard-output
+                                                                                                            echo AFTER SHELL >> /channels/result/standard-error
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
