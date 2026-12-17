@@ -259,7 +259,7 @@
                                                                                                             "work/studio" = { source = null ; type = "temporary-directory" ; } ;
                                                                                                             "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
                                                                                                         } ;
-                                                                                                    name = "shell-6591582736687312" ;
+                                                                                                    name = "shell-4944139135224286" ;
                                                                                                     output = false ;
                                                                                                     passthru = { ... } : { } ;
                                                                                                     posts =
@@ -276,13 +276,24 @@
                                                                                                     runtime-inputs =
                                                                                                         { config , pkgs , ... } :
                                                                                                             [
-                                                                                                                pkgs.emacs
+                                                                                                                (
+                                                                                                                    pkgs.writeShellApplication
+                                                                                                                        {
+                                                                                                                            name = "shell" ;
+                                                                                                                            runtimeInputs = [ ] ;
+                                                                                                                            text =
+                                                                                                                                ''
+                                                                                                                                    cd "$1"
+                                                                                                                                    exec ${ pkgs.bashInteractive }/bin/bash --noprofile --norc -i
+                                                                                                                                '' ;
+                                                                                                                        }
+                                                                                                                )
                                                                                                                 studio
                                                                                                             ] ;
                                                                                                     text =
                                                                                                         ''
                                                                                                             # studio
-                                                                                                            emacs /mounts/work
+                                                                                                            shell /mounts/work
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
