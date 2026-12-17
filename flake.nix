@@ -250,7 +250,7 @@
                                                                                         default =
                                                                                             config.write-lazy-shell-application
                                                                                                 {
-                                                                                                    channels = [ { name = "result" ; standard-output = true ; standard-error = false ; } ] ;
+                                                                                                    channels = [ ] ;
                                                                                                     exports = [ ] ;
                                                                                                     input = false ;
                                                                                                     meta = { ... } : { } ;
@@ -262,44 +262,27 @@
                                                                                                     name = "shell" ;
                                                                                                     output = false ;
                                                                                                     passthru = { ... } : { } ;
-                                                                                                    posts = [ ] ;
+                                                                                                    posts =
+                                                                                                        [
+                                                                                                            {
+                                                                                                                runtime-inputs = { pkgs , ... } : [ pkgs.nix ] ;
+                                                                                                                text =
+                                                                                                                    ''
+                                                                                                                        timeout ${ builtins.toString ( 24 * 60 * 60 ) }s nix-collect-garbage --max-jobs 1 --cores 1 --timeout ${ builtins.toString ( 60 * 60 ) }s
+                                                                                                                    '' ;
+                                                                                                            }
+                                                                                                        ] ;
                                                                                                     runtime-environment = { ... } : { } ;
                                                                                                     runtime-inputs =
-                                                                                                        { pkgs , ... } :
+                                                                                                        { config , pkgs , ... } :
                                                                                                             [
-                                                                                                                (
-                                                                                                                    pkgs.writeShellApplication
-                                                                                                                        {
-                                                                                                                            name = "shell" ;
-                                                                                                                            runtimeInputs = [ ] ;
-                                                                                                                            text =
-                                                                                                                                ''
-                                                                                                                                    echo INSIDE SHELL WRAPPER
-                                                                                                                                    exec ${ pkgs.bashInteractive }/bin/bash --noprofile --norc -i
-                                                                                                                                '' ;
-                                                                                                                        }
-                                                                                                                )
-                                                                                                                pkgs.git
+                                                                                                                pkgs.emacs
                                                                                                                 studio
                                                                                                             ] ;
                                                                                                     text =
                                                                                                         ''
-                                                                                                            # shellcheck disable=SC2129
-                                                                                                            echo 5186967929648967 >> /channels/result/standard-output 2>> /channels/result/standard-error
-                                                                                                            studio >> /channels/result/standard-output 2>> /channels/result/standard-error
-                                                                                                            echo 1696863256633954 >> /channels/result/standard-output 2>> /channels/result/standard-error
-                                                                                                            cd /mounts/work
-                                                                                                            # shellcheck disable=SC2129
-                                                                                                            echo 6271479116317686 >> /channels/result/standard-output 2>> /channels/result/standard-error
-                                                                                                            echo BEFORE SHELL >> /channels/result/standard-error
-                                                                                                            # shellcheck disable=SC2129
-                                                                                                            echo 3129394252134496 >> /channels/result/standard-output 2>> /channels/result/standard-error
-                                                                                                            shell >> /channels/result/standard-output 2>> /channels/result/standard-error
-                                                                                                            # shellcheck disable=SC2129
-                                                                                                            echo 2248552214966997 >> /channels/result/standard-output 2>> /channels/result/standard-error
-                                                                                                            echo AFTER SHELL >> /channels/result/standard-error
-                                                                                                            # shellcheck disable=SC2129
-                                                                                                            echo 1584645436343132 >> /channels/result/standard-output 2>> /channels/result/standard-error
+                                                                                                            studio
+                                                                                                            emacs /mounts/work
                                                                                                         '' ;
                                                                                                 } ;
                                                                                         type = lib.types.package ;
