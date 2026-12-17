@@ -142,7 +142,7 @@
                                                                                                     idea-community /mounts/work
                                                                                                 '' ;
                                                                                         } ;
-                                                                                type = lib.types.functionTo lib.types.package ;
+                                                                                type = lib.types.package ;
                                                                             } ;
                                                                     } ;
                                                                 repository =
