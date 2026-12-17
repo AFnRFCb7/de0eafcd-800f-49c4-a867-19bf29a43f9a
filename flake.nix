@@ -40,105 +40,109 @@
                                                             packages =
                                                                 {
                                                                     idea =
-                                                                        config.write-lazy-shell-application
-                                                                            {
-                                                                                channels = [ ] ;
-                                                                                exports = [ ] ;
-                                                                                input = false ;
-                                                                                meta = { ... } : { } ;
-                                                                                mounts =
+                                                                        {
+                                                                            default =
+                                                                                config.write-lazy-shell-application
                                                                                     {
-                                                                                        "work/studio" = { source = null ; type = "temporary-directory" ; } ;
-                                                                                        "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
+                                                                                        channels = [ ] ;
+                                                                                        exports = [ ] ;
+                                                                                        input = false ;
+                                                                                        meta = { ... } : { } ;
+                                                                                        mounts =
+                                                                                            {
+                                                                                                "work/studio" = { source = null ; type = "temporary-directory" ; } ;
+                                                                                                "work/temporary" = { source = null ; type = "temporary-directory" ; } ;
+                                                                                            } ;
+                                                                                        name = "idea" ;
+                                                                                        output = false ;
+                                                                                        passthru = { ... } : { } ;
+                                                                                        posts =
+                                                                                            [
+                                                                                                (
+                                                                                                    let
+                                                                                                        application =
+                                                                                                            pkgs.writeShellApplication
+                                                                                                                {
+                                                                                                                    name = "cleanup" ;
+                                                                                                                    runtimeInputs = [ pkgs.nix ] ;
+                                                                                                                    text =
+                                                                                                                        ''
+                                                                                                                            timeout ${ builtins.toString ( 24 * 60 * 60 ) }s nix-collect-garbage --max-jobs 1 --cores 1 --timeout ${ builtins.toString ( 60 * 60 ) }s
+                                                                                                                        '' ;
+                                                                                                                } ;
+                                                                                                        in "${ application }/bin/cleanup"
+                                                                                                )
+                                                                                            ] ;
+                                                                                        runtime-environment = { ... } : { } ;
+                                                                                        runtime-inputs =
+                                                                                            { config , pkgs , ... } :
+                                                                                                [
+                                                                                                    pkgs.jetbrains.idea-community
+                                                                                                    (
+                                                                                                        config.write-lazy-shell-application
+                                                                                                            {
+                                                                                                                channels = [ ] ;
+                                                                                                                exports = [ ] ;
+                                                                                                                input = false ;
+                                                                                                                meta = { ... } : { } ;
+                                                                                                                mounts = { studio = { source = "/mounts/work/studio" ; type = "read-write-bind-file" ; } ; } ;
+                                                                                                                name = "studio" ;
+                                                                                                                output = false ;
+                                                                                                                passthru = { ... } : { } ;
+                                                                                                                posts = false ;
+                                                                                                                runtime-environment = { ... } : { } ;
+                                                                                                                runtime-inputs = { pkgs , ... } : [ pkgs.coreutils pkgs.git ] ;
+                                                                                                                text =
+                                                                                                                    let
+                                                                                                                        mapper =
+                                                                                                                            name : value :
+                                                                                                                                let
+                                                                                                                                    mappers =
+                                                                                                                                        {
+                                                                                                                                            config =
+                                                                                                                                                name : value :
+                                                                                                                                                    ''
+                                                                                                                                                        # shellcheck disable=SC2140
+                                                                                                                                                        git config "${ name }" "${ builtins.toString value }"
+                                                                                                                                                    '' ;
+                                                                                                                                            hooks =
+                                                                                                                                                name : value :
+                                                                                                                                                    ''
+                                                                                                                                                        # shellcheck disable=SC2140
+                                                                                                                                                        ln --symbolic --force "${ value }" ".git/hooks/${ name }"
+                                                                                                                                                    '' ;
+                                                                                                                                            remotes =
+                                                                                                                                                name : value :
+                                                                                                                                                    ''
+                                                                                                                                                        # shellcheck disable=SC2140
+                                                                                                                                                        git remote add "${ name }" "${ value }"
+                                                                                                                                                    '' ;
+                                                                                                                                        } ;
+                                                                                                                                    in
+                                                                                                                                        ''
+                                                                                                                                            mkdir --parents "/mounts/studio/${ name }"
+                                                                                                                                            cd /mounts/studio/${ name }
+                                                                                                                                            git init
+                                                                                                                                            ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.config value.configs ) ) }
+                                                                                                                                            ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.hooks value.hooks ) ) }
+                                                                                                                                            ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.remotes value.remotes ) ) }
+                                                                                                                                        '' ;
+                                                                                                                        in
+                                                                                                                            ''
+                                                                                                                                cd /mounts/studio
+                                                                                                                                ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.studio.repository ) ) }
+                                                                                                                            '' ;
+                                                                                                            }
+                                                                                                    )
+                                                                                                ] ;
+                                                                                        text =
+                                                                                            ''
+                                                                                                studio
+                                                                                                idea-community /mounts/work
+                                                                                            '' ;
                                                                                     } ;
-                                                                                name = "idea" ;
-                                                                                output = false ;
-                                                                                passthru = { ... } : { } ;
-                                                                                posts =
-                                                                                    [
-                                                                                        (
-                                                                                            let
-                                                                                                application =
-                                                                                                    pkgs.writeShellApplication
-                                                                                                        {
-                                                                                                            name = "cleanup" ;
-                                                                                                            runtimeInputs = [ pkgs.nix ] ;
-                                                                                                            text =
-                                                                                                                ''
-                                                                                                                    timeout ${ builtins.toString ( 24 * 60 * 60 ) }s nix-collect-garbage --max-jobs 1 --cores 1 --timeout ${ builtins.toString ( 60 * 60 ) }s
-                                                                                                                '' ;
-                                                                                                        } ;
-                                                                                                in "${ application }/bin/cleanup"
-                                                                                        )
-                                                                                    ] ;
-                                                                                runtime-environment = { ... } : { } ;
-                                                                                runtime-inputs =
-                                                                                    { config , pkgs , ... } :
-                                                                                        [
-                                                                                            pkgs.jetbrains.idea-community
-                                                                                            (
-                                                                                                config.write-lazy-shell-application
-                                                                                                    {
-                                                                                                        channels = [ ] ;
-                                                                                                        exports = [ ] ;
-                                                                                                        input = false ;
-                                                                                                        meta = { ... } : { } ;
-                                                                                                        mounts = { studio = { source = "/mounts/work/studio" ; type = "read-write-bind-file" ; } ; } ;
-                                                                                                        name = "studio" ;
-                                                                                                        output = false ;
-                                                                                                        passthru = { ... } : { } ;
-                                                                                                        posts = false ;
-                                                                                                        runtime-environment = { ... } : { } ;
-                                                                                                        runtime-inputs = { pkgs , ... } : [ pkgs.coreutils pkgs.git ] ;
-                                                                                                        text =
-                                                                                                            let
-                                                                                                                mapper =
-                                                                                                                    name : value :
-                                                                                                                        let
-                                                                                                                            mappers =
-                                                                                                                                {
-                                                                                                                                    config =
-                                                                                                                                        name : value :
-                                                                                                                                            ''
-                                                                                                                                                # shellcheck disable=SC2140
-                                                                                                                                                git config "${ name }" "${ builtins.toString value }"
-                                                                                                                                            '' ;
-                                                                                                                                    hooks =
-                                                                                                                                        name : value :
-                                                                                                                                            ''
-                                                                                                                                                # shellcheck disable=SC2140
-                                                                                                                                                ln --symbolic --force "${ value }" ".git/hooks/${ name }"
-                                                                                                                                            '' ;
-                                                                                                                                    remotes =
-                                                                                                                                        name : value :
-                                                                                                                                            ''
-                                                                                                                                                # shellcheck disable=SC2140
-                                                                                                                                                git remote add "${ name }" "${ value }"
-                                                                                                                                            '' ;
-                                                                                                                                } ;
-                                                                                                                            in
-                                                                                                                                ''
-                                                                                                                                    mkdir --parents "/mounts/studio/${ name }"
-                                                                                                                                    cd /mounts/studio/${ name }
-                                                                                                                                    git init
-                                                                                                                                    ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.config value.configs ) ) }
-                                                                                                                                    ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.hooks value.hooks ) ) }
-                                                                                                                                    ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.remotes value.remotes ) ) }
-                                                                                                                                '' ;
-                                                                                                                in
-                                                                                                                    ''
-                                                                                                                        cd /mounts/studio
-                                                                                                                        ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mapper config.studio.repository ) ) }
-                                                                                                                    '' ;
-                                                                                                    }
-                                                                                            )
-                                                                                        ] ;
-                                                                                text =
-                                                                                    ''
-                                                                                        studio
-                                                                                        idea-community /mounts/work
-                                                                                    '' ;
-                                                                            } ;
+                                                                            type = lib.types.functionTo lib.types.package ;
+                                                                        } ;
                                                                 } ;
                                                             repository =
                                                                 lib.mkOption
