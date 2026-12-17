@@ -57,7 +57,7 @@
                                                                     studio =
                                                                         config.write-lazy-shell-application
                                                                             {
-                                                                                channels = [ { name = "null" ; standard-error = false ; standard-output = true ; } ] ;
+                                                                                channels = [ ] ;
                                                                                 exports = [ ] ;
                                                                                 input = false ;
                                                                                 meta = { ... } : { } ;
@@ -79,7 +79,7 @@
                                                                                                                 name : value :
                                                                                                                     ''
                                                                                                                         # shellcheck disable=SC2140
-                                                                                                                        git config "${ name }" "${ builtins.toString value }" 2> /channels/null/standard-error
+                                                                                                                        git config "${ name }" "${ builtins.toString value }"
                                                                                                                     '' ;
                                                                                                             hooks =
                                                                                                                 name : value :
@@ -91,14 +91,14 @@
                                                                                                                 name : value :
                                                                                                                     ''
                                                                                                                         # shellcheck disable=SC2140
-                                                                                                                        git remote add "${ name }" "${ value }" 2> /channels/null/standard-error
+                                                                                                                        git remote add "${ name }" "${ value }"
                                                                                                                     '' ;
                                                                                                         } ;
                                                                                                     in
                                                                                                         ''
                                                                                                             mkdir --parents "/mounts/studio/${ name }"
                                                                                                             cd /mounts/studio/${ name }
-                                                                                                            git init 2> /channels/null/standard-error
+                                                                                                            git init
                                                                                                             ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.config value.configs ) ) }
                                                                                                             ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.hooks value.hooks ) ) }
                                                                                                             ${ builtins.concatStringsSep "\n" ( builtins.attrValues ( builtins.mapAttrs mappers.remotes value.remotes ) ) }
